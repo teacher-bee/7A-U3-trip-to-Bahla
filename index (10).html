@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trip to Bahla – Reading an Email</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
+<style>
+/* VOICE: a TV game-show mission – big, dramatic, fun for 12-year-olds, followed step by step
+   IDEA: "Mission Bahla": students are Email Agents; each scene = one step in their printed mission booklet
+   PICTURE: a night desert that turns to sunrise over Bahla Fort; the email types itself; cards flip
+   COLOUR and TYPE: night indigo, desert gold, fort clay, oasis teal; Fredoka display, Nunito text
+   LAYOUT: one full-screen scene at a time, a thin control bar at the bottom */
+:root{color-scheme:dark;--night:#141B33;--night2:#1F2A4D;--gold:#F2B632;--sand:#F6E7C6;--clay:#C4703F;--teal:#2BB3B1;--good:#3DBE73;--bad:#E5533D;--ink:#FFF6E6;--soft:#C9CDE0;--card:#24305A;--line:#3A4778}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#2A3666 0%,var(--night) 60%);color:var(--ink);font:20px/1.5 Nunito,Arial,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Fredoka,Verdana,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;color:inherit;background:none}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0 0 70px 0}
+.scene{position:absolute;inset:0;padding:clamp(18px,3vw,44px) clamp(18px,4vw,64px);display:flex;flex-direction:column;gap:18px;opacity:0;visibility:hidden;transform:scale(1.04);transition:opacity .6s ease,transform .7s ease,visibility 0s .7s;overflow:auto}
+.scene.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease,transform .7s ease}
+.head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ph{border-radius:999px;padding:6px 18px;font:700 20px Fredoka,sans-serif;letter-spacing:1px;color:#0E1428}.ph-lead-in{background:#C9CDE0}.ph-presentation{background:var(--teal)}.ph-practice{background:var(--gold)}.ph-production{background:var(--good)}.ph-closing{background:var(--clay);color:#fff}
+.paper{background:var(--gold);color:#2B1B12;border-radius:999px;padding:6px 18px;font:700 20px Fredoka,sans-serif}
+.time{margin-left:auto;color:var(--soft);font:600 19px Fredoka,sans-serif}
+.scene h2{font-size:clamp(40px,5vw,78px);color:var(--ink)}
+.scene h2 em{font-style:normal;color:var(--gold)}
+.sub{color:var(--soft);font-size:clamp(20px,1.8vw,26px);margin:0;max-width:60ch}
+.btn{background:var(--teal);color:#0E1A2E;padding:0 26px;font:700 clamp(22px,1.8vw,28px) Fredoka,sans-serif;min-height:62px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.gold{background:var(--gold)}.btn.clay{background:var(--clay);color:#fff}.btn.ghost{background:var(--card);color:var(--ink);border:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.card{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:22px 26px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.in{animation:rise .6s cubic-bezier(.2,.9,.3,1.3) both}@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.9)}}
+.stamp{animation:stamp .45s cubic-bezier(.2,.9,.3,1.4) both}@keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-8deg)}}
+.diff{display:flex;gap:10px;flex-wrap:wrap}
+.diff button{padding:0 18px;font:600 19px Fredoka,sans-serif}
+.diff .sup{background:#1F5E43;color:#DDF7E8}.diff .cha{background:#6B4A00;color:#FCE9B8}
+.dbox{display:none;width:100%;border-radius:18px;padding:12px 18px;font-size:21px}.dbox.on{display:block;animation:rise .4s both}
+.dbox.s{background:#1F5E43;color:#DDF7E8}.dbox.c{background:#6B4A00;color:#FCE9B8}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+</style>
+<main id="stage">
+
+<!-- 0 INTRO -->
+<style>
+#s0{align-items:center;justify-content:center;text-align:center;gap:10px}
+#sky0{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.mission{font:700 clamp(26px,2.6vw,40px) Fredoka,sans-serif;letter-spacing:.3em;color:var(--teal)}
+.title{white-space:nowrap;font:700 clamp(60px,10vw,190px)/.95 Fredoka,sans-serif;color:var(--gold);text-shadow:0 8px 0 #8A4A1C,0 18px 40px rgba(0,0,0,.5)}
+.title span{display:inline-block;opacity:0}
+.title.go span{opacity:1;animation:drop .7s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes drop{from{opacity:0;transform:translateY(-120px) rotate(-12deg) scale(1.6)}}
+.agents{font:600 clamp(24px,2.6vw,40px) Fredoka,sans-serif;min-height:1.3em}
+/* student instructions */
+.do{display:flex;gap:10px;flex-wrap:wrap}
+.do span{background:#FFF6E6;color:#1F2438;border-radius:14px;padding:6px 16px;font:700 clamp(18px,1.6vw,24px) Fredoka,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.do span b{color:var(--clay)}
+.reveal{display:none;background:var(--good);color:#0E1428;border-radius:18px;padding:12px 20px;font:700 clamp(22px,2vw,30px) Fredoka,sans-serif}.reveal.on{display:block;animation:stamp .45s both}
+.pg{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font:600 18px Fredoka,sans-serif;color:var(--soft)}
+</style>
+<style>.credit{margin-top:18px;font:700 clamp(18px,1.8vw,26px) Fredoka,sans-serif;color:var(--gold);opacity:.95;text-align:center;letter-spacing:.5px}</style>
+<section class="scene" id="s0" data-name="Start" data-time="">
+<canvas id="sky0"></canvas>
+<div class="mission">GRADE 7 · UNIT 3 · LESSON 8</div>
+<div class="title" id="title"></div>
+<div class="agents" id="agents"></div>
+<button class="btn gold in" id="startBtn" style="margin-top:20px;min-height:84px;font-size:34px;padding:0 50px;animation-delay:2.2s">▶ Start</button>
+<div class="credit">Created by T.Badria Alfalahi</div>
+</section>
+
+<!-- 1 BALL IS BURNING -->
+<style>
+.ballbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center}
+.ball{font-size:clamp(120px,14vw,220px);line-height:1;text-align:center;transition:transform .2s}
+.ball.hot{animation:hot .3s ease infinite}@keyframes hot{50%{transform:scale(1.08) rotate(8deg)}}
+.cat{font:700 clamp(34px,3.6vw,56px)/1.1 Fredoka,sans-serif;color:var(--gold);min-height:1.2em}
+.fuse{height:28px;background:var(--line);border-radius:99px;overflow:hidden}.fuse i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--bad))}
+@media(max-width:860px){.ballbox{grid-template-columns:1fr}}
+</style>
+<section class="scene" id="s1" data-name="Word race" data-time="2 min" data-ph="Lead-in">
+<div class="head"></div>
+<h2>🔥 Word <em>race</em>!</h2>
+<div class="do"><span>1 🎡 The wheel chooses you</span><span>2 🗣️ Say a word <b>fast</b>!</span><span>3 ⏱️ Before the fire burns out</span></div>
+<div class="ballbox">
+<div><div class="ball" id="ball">🔥</div></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="row"><button class="btn gold" data-cat="0">🧳 Holiday equipment</button><button class="btn clay" data-cat="1">🚌 Transport verbs</button></div>
+<div class="cat" id="cat">Choose a topic…</div>
+<div class="fuse"><i id="fuse"></i></div>
+<div class="row"><button class="btn clay" data-open="spinP">🎡 Who’s next?</button><button class="btn" id="burn">🔥 Start (5 seconds)</button></div>
+<div class="diff"><button class="sup" data-d="b1s">🟢 Help</button>
+<div class="dbox s" id="b1s">🧳 suitcase · swimsuit · flip-flops · torch · sunhat · wallet · blanket · towel<br>🚌 catch · take · ride · drive · fly · leave · arrive · get on · get off</div></div>
+</div></div>
+</section>
+
+<!-- 2 AIMS -->
+<style>
+.aims{display:flex;flex-direction:column;gap:14px}
+.aim{display:flex;gap:18px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px 22px;font:600 clamp(26px,2.6vw,40px) Fredoka,sans-serif;opacity:0}
+.aim.show{opacity:1;animation:slide .55s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes slide{from{opacity:0;transform:translateX(-80px)}}
+.aim b{font-size:1.3em}
+.crit{background:var(--gold);color:#2B1B12;border-radius:22px;padding:14px 22px;font:700 clamp(22px,2.2vw,32px) Fredoka,sans-serif;display:none}.crit.show{display:block}
+</style>
+<section class="scene" id="s2" data-name="Today’s aims" data-time="1 min" data-ph="Lead-in">
+<div class="head"></div>
+<h2>Today we will… 🎯</h2>
+<div class="aims">
+<div class="aim"><b>📧</b> I can read an email.</div>
+<div class="aim"><b>🔍</b> I can find information in an email.</div>
+<div class="aim"><b>⭐</b> I can use: express · busy · lucky · lovely · brand-new · wonderful</div>
+<div class="crit" id="crit">🏅 Success: I can answer questions about the email ✔</div>
+</div>
+<div class="row"><button class="btn gold" id="aimBtn">Reveal ▶</button></div>
+</section>
+
+<!-- 3 WHERE -->
+<style>
+.fort{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:16/10;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.fort svg,.fort img{width:100%;height:100%;display:block;object-fit:cover}
+.fort .daysky,.fort .sun,.fort .lit{transition:opacity 2.2s ease,transform 2.2s ease}
+.fort .daysky,.fort .lit{opacity:0}.fort .sun{transform:translateY(160px)}
+.fort.day .daysky,.fort.day .lit{opacity:1}.fort.day .sun{transform:none}.fort.day .stars{opacity:0}
+.fort .stars{transition:opacity 1.5s}
+.fort label{position:absolute;right:12px;bottom:12px;background:rgba(20,27,51,.8);color:#fff;border-radius:12px;padding:8px 14px;font:600 16px Fredoka,sans-serif;cursor:pointer}
+.fort input{position:absolute;opacity:0;width:1px;height:1px}
+.name{position:absolute;left:0;right:0;top:4%;text-align:center;font:700 clamp(40px,5vw,80px) Fredoka,sans-serif;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6);display:none}
+.name.show{display:block;animation:stamp .5s both}
+.env{font-size:clamp(90px,10vw,150px);line-height:1;display:none}.env.show{display:block;animation:fly 1s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes fly{from{opacity:0;transform:translateX(-60vw) rotate(-30deg)}}
+.big{font:700 clamp(50px,6vw,96px) Fredoka,sans-serif;color:var(--gold);display:none}.big.show{display:block;animation:stamp .5s .6s both}
+</style>
+<section class="scene" id="s3" data-name="Where are we going?" data-time="2 min" data-ph="Presentation">
+<div class="head"></div>
+<h2>Where are we <em>going</em>? 🚌</h2>
+<div class="do"><span>1 📖 Open your book: page 80</span><span>2 👀 Look at the picture</span><span>3 🙋 Guess the place</span></div>
+<div class="grid2">
+<div class="fort" id="fort">
+<svg viewBox="0 0 600 375" role="img" aria-label="Drawing of Bahla Fort at sunrise">
+<rect width="600" height="375" fill="#141B33"/><g class="stars" fill="#fff"><circle cx="60" cy="40" r="2"/><circle cx="140" cy="80" r="1.5"/><circle cx="230" cy="30" r="2"/><circle cx="380" cy="60" r="1.5"/><circle cx="460" cy="25" r="2"/><circle cx="540" cy="90" r="1.5"/><circle cx="300" cy="110" r="1.2"/></g>
+<rect class="daysky" width="600" height="375" fill="#8FD0DC"/>
+<circle class="sun" cx="490" cy="80" r="40" fill="#F2B632"/>
+<path d="M0 300 Q150 255 300 285 T600 270 V375 H0Z" fill="#3B2E28"/><path class="lit" d="M0 300 Q150 255 300 285 T600 270 V375 H0Z" fill="#E2B877"/>
+<g fill="#2A2030"><rect x="150" y="170" width="300" height="120"/><rect x="120" y="120" width="70" height="170" rx="8"/><rect x="410" y="110" width="70" height="180" rx="8"/><rect x="255" y="90" width="90" height="200"/><rect x="120" y="105" width="14" height="18"/><rect x="148" y="105" width="14" height="18"/><rect x="176" y="105" width="14" height="18"/><rect x="410" y="95" width="14" height="18"/><rect x="438" y="95" width="14" height="18"/><rect x="466" y="95" width="14" height="18"/><rect x="255" y="74" width="16" height="18"/><rect x="292" y="74" width="16" height="18"/><rect x="329" y="74" width="16" height="18"/></g>
+<g class="lit" fill="#C4703F"><rect x="150" y="170" width="300" height="120"/><rect x="120" y="120" width="70" height="170" rx="8"/><rect x="410" y="110" width="70" height="180" rx="8"/><rect x="255" y="90" width="90" height="200"/><rect x="120" y="105" width="14" height="18"/><rect x="148" y="105" width="14" height="18"/><rect x="176" y="105" width="14" height="18"/><rect x="410" y="95" width="14" height="18"/><rect x="438" y="95" width="14" height="18"/><rect x="466" y="95" width="14" height="18"/><rect x="255" y="74" width="16" height="18"/><rect x="292" y="74" width="16" height="18"/><rect x="329" y="74" width="16" height="18"/></g>
+<g class="lit" fill="#7A3A1C"><rect x="290" y="230" width="30" height="60" rx="15"/><rect x="290" y="130" width="14" height="22" rx="7"/><rect x="145" y="170" width="12" height="20" rx="6"/><rect x="438" y="160" width="12" height="20" rx="6"/></g>
+<rect x="60" y="210" width="10" height="100" fill="#5A3A22"/><path d="M65 210 q-50 -10 -60 20 q40 -20 60 -20 q-30 -30 -10 -50 q10 30 10 50 q20 -30 55 -20 q-35 0 -55 20 q50 0 60 25 q-30 -25 -60 -25" fill="#2E6E3F"/>
+<rect x="530" y="220" width="10" height="90" fill="#5A3A22"/><path d="M535 220 q-45 -8 -55 18 q35 -18 55 -18 q-25 -28 -8 -45 q8 28 8 45 q18 -28 50 -18 q-30 0 -50 18 q45 0 55 22 q-28 -22 -55 -22" fill="#2E6E3F"/>
+</svg>
+<div class="name" id="fname">BAHLA FORT</div>
+<label>📷 Add a photo<input type="file" accept="image/*" id="photoIn"></label>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<p class="sub" style="color:var(--ink);font-size:clamp(24px,2.2vw,32px)">1. The students are going on a school trip. Where are they going?</p>
+<button class="btn gold" id="sunBtn" style="align-self:flex-start">🌅 Show the place</button>
+<p class="sub" style="color:var(--ink);font-size:clamp(24px,2.2vw,32px)">2. Today we will read about the trip. What kind of text is it?</p>
+<button class="btn clay" id="envBtn" style="align-self:flex-start">Show me ✨</button>
+<div class="row"><div class="env" id="env">✉️</div><div class="big" id="emailWord">An EMAIL!</div></div>
+</div>
+</div>
+</section>
+
+<!-- 4 WORDS -->
+<style>
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;flex:1;max-height:480px}
+.wc{perspective:1000px;padding:0;min-height:150px}
+.wc .i{position:relative;display:block;width:100%;height:100%;min-height:150px;transition:transform .6s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.wc.flip .i{transform:rotateY(180deg)}
+.wc .f,.wc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.wc .f{background:linear-gradient(160deg,var(--clay),#8A4A1C);color:#FFF6E6;font:700 clamp(36px,3.6vw,58px) Fredoka,sans-serif;box-shadow:0 10px 0 #5E3013}
+.wc .f small{font:700 18px Fredoka,sans-serif;color:var(--gold)}
+.wc .b{background:var(--sand);color:#2B1B12;transform:rotateY(180deg);font:600 clamp(20px,1.9vw,27px)/1.2 Fredoka,sans-serif}
+.wc .b span{font-size:clamp(44px,4.4vw,64px);line-height:1.1}
+@media(max-width:860px){.words{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="scene" id="s4" data-name="Words in context" data-time="3 min" data-ph="Presentation">
+<div class="head"></div>
+<h2>Words in <em>context</em> ⭐</h2>
+<div class="do"><span>1 🤔 Guess the meaning</span><span>2 👆 Flip the card</span><span>3 👂 Listen</span><span>4 🗣️ Repeat</span></div>
+<div class="words" id="words"></div>
+<div class="diff"><button class="sup" data-d="w1s">🟢 Support</button><button class="cha" data-d="w1c">🟡 Challenge</button>
+<div class="dbox s" id="w1s">👥 Work in pairs. One student says a new word. The other student finds the sentence with the word in the email.</div>
+<div class="dbox c" id="w1c">✍️ Find the new words in the email and make new sentences: <i>The souq is very busy today.</i></div></div>
+</section>
+
+<!-- 5 ACTIVITY 1 -->
+<style>
+.items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.item{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:10px 8px;text-align:center;transition:transform .5s cubic-bezier(.5,-.4,.7,1),opacity .5s}
+.item span{display:block;font-size:clamp(44px,4.2vw,68px);line-height:1.1}.item b{font:600 clamp(19px,1.7vw,25px) Fredoka,sans-serif}
+.item.yes{transform:translateY(60px) scale(.3);opacity:0}.item.no{border-color:var(--bad)}
+.case{display:flex;gap:16px;align-items:center;background:var(--clay);border-radius:24px;padding:8px 22px;font:600 clamp(20px,1.8vw,26px) Fredoka,sans-serif;min-height:76px;flex-wrap:wrap}.case>span{font-size:50px;transition:transform .2s}.case.bump>span{transform:scale(1.25)}
+@media(max-width:700px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="scene" id="s5" data-name="Activity 1: Before you read" data-time="2 min" data-ph="Practice">
+<div class="head"></div>
+<h2>1 · Before you <em>read</em> 🧳</h2>
+<div class="do"><span>1 👀 Look <b>quickly</b> at the email (1 minute)</span><span>2 🤔 Which things do the children need?</span><span>3 👆 Come and touch them</span></div>
+<div class="row"><button class="btn ghost" data-timer="60">⏱️ 1 minute</button><button class="btn ghost" id="iReset">↺ Again</button><button class="btn ghost" data-show="ext1">💬 Extension</button></div>
+<div class="items" id="items"></div>
+<div class="case" id="case"><span>🧳</span><em id="caseTxt">…</em></div>
+<div class="reveal" id="ext1">💬 Would you like to go on a school trip to Bahla? Why?</div>
+</section>
+
+<!-- 6 ACTIVITY 2 -->
+<style>
+.letter{background:#FFFDF7;color:#2B1B12;border-radius:24px;padding:18px 26px;font-size:clamp(17px,1.35vw,20px);line-height:1.55;box-shadow:12px 12px 0 var(--teal);max-height:58vh;overflow:auto}
+.letter p{margin:0 0 8px}
+.lw{cursor:pointer;border-radius:6px;transition:background .2s}
+.lw:hover{background:#F6E7C6}
+.lw.found{background:var(--gold);font-weight:800;padding:0 4px}
+.lw.nope{background:#F8C9BF}
+.letter .now{background:#BDE3E8}
+.found-n{font:700 clamp(34px,3.4vw,52px) Fredoka,sans-serif;color:var(--gold)}
+.tip{background:var(--card);border-left:8px solid var(--gold);border-radius:16px;padding:12px 18px;font-size:20px}
+</style>
+<section class="scene" id="s6" data-name="Activity 2: Listen and read" data-time="3 min" data-ph="Practice">
+<div class="head"></div>
+<h2>2 · Listen and <em>read</em> 🎧 <span class="pg">Track 3.19</span></h2>
+<div class="do"><span>1 👂 Listen and read</span><span>2 🔍 Find the 6 new words</span><span>3 📕 Close your book: what can you remember?</span></div>
+<div class="grid2" style="align-items:start;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+<div class="letter" id="letter"></div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="card"><div class="sub" style="font-size:20px">New words found</div><div class="found-n" id="foundN">0 / 6</div><p class="sub" style="font-size:18px;margin:4px 0 0">Touch a word in the email!</p></div>
+<div class="row"><button class="btn gold" id="readBtn">🔊 Read aloud</button><button class="btn ghost" id="stopRead">⏹</button></div>
+<div class="tip">💡 <b>Reading tip:</b> Not all words are important. You don’t need to know every word to understand the email.</div>
+<button class="btn clay" data-show="remember" style="align-self:flex-start">📕 Close your books!</button>
+<div class="reveal" id="remember">What can you remember about the trip? 🙋</div>
+</div>
+</div>
+</section>
+
+<!-- 7 ACTIVITY 3 -->
+<style>
+.qs{display:flex;flex-direction:column;gap:10px}
+.qc{display:flex;gap:14px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:10px 18px;font:600 clamp(21px,1.9vw,28px)/1.25 Fredoka,sans-serif;text-align:left;width:100%}
+.qc.on{border-color:var(--gold);background:#2E3B6B}
+.qc b{font-size:1.4em;color:var(--gold)}
+.pack{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pk{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:6px;text-align:center;font:600 17px Fredoka,sans-serif}
+.pk span{display:block;font-size:40px;line-height:1.15}
+.pk.in{border-color:var(--good);background:#1D4A39}
+.pk.in::after{content:" ✔ in the email";display:block;color:var(--good);font-size:14px}
+.pk.add{border-color:var(--gold)}
+.list{min-height:54px;background:#FFFDF7;color:#2B1B12;border-radius:18px;padding:10px 16px;font:600 22px Fredoka,sans-serif}
+@media(max-width:860px){.pack{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="scene" id="s7" data-name="Activity 3: After you read" data-time="4 min" data-ph="Practice">
+<div class="head"></div>
+<h2>3 · After you <em>read</em> 💭</h2>
+<div class="do"><span>1 🤔 Think</span><span>2 ✍️ Write your answers alone</span><span>3 👥 Compare with your partner</span><span>4 🎡 Share</span></div>
+<div class="grid2" style="align-items:start">
+<div class="qs" id="qs">
+<button class="qc" data-q="0"><b>1</b> Which do you think will be the most interesting part of the visit? Why?</button>
+<button class="qc" data-q="1"><b>2</b> What do you think is the most important thing to take on this trip? Why?</button>
+<button class="qc" data-q="2"><b>3</b> What other things do you think the children will need to take on the trip? Make a list.</button>
+<div class="row"><button class="btn ghost" data-timer="120">⏱️ 2 minutes</button><button class="btn clay" data-open="spinP">🎡 Who answers?</button></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="sub" style="color:var(--ink)">Question 3 – our class list 🧳 (touch to add)</div>
+<div class="pack" id="pack"></div>
+<div class="list" id="list">…</div>
+</div>
+</div>
+</section>
+
+<!-- 8 ACTIVITY 4 -->
+<style>
+.chat{display:flex;flex-direction:column;gap:14px}
+.bub{max-width:88%;border-radius:26px;padding:14px 22px;font:600 clamp(22px,2.1vw,32px)/1.25 Fredoka,sans-serif;animation:rise .5s both}
+.bub.a{background:var(--teal);color:#0E1A2E;border-bottom-left-radius:6px}
+.bub.b{background:#FFF6E6;color:#2B1B12;align-self:flex-end;border-bottom-right-radius:6px}
+.bub small{display:block;font-size:.6em;opacity:.7}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.bank span{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:5px 14px;font:600 19px Fredoka,sans-serif}
+</style>
+<section class="scene" id="s8" data-name="Activity 4: Pair work" data-time="4 min" data-ph="Production">
+<div class="head"></div>
+<h2>4 · Imagine you’re on the <em>trip</em>! 🎒</h2>
+<div class="do"><span>👥 Work in pairs</span><span>🅰️ asks</span><span>🅱️ answers</span><span>🔄 Swap</span><span>🎭 Act it out!</span></div>
+<div class="grid2" style="align-items:start">
+<div class="chat" id="chat"></div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="row"><button class="btn gold" id="newQ">🎲 New question</button><button class="btn ghost" data-timer="180">⏱️ 3 minutes</button></div>
+<div class="sub" style="color:var(--ink)">Useful language:</div>
+<div class="bank"><span>We’re going to…</span><span>I’ve got…</span><span>I have my…</span><span>because…</span><span>express · busy · lucky</span><span>lovely · brand-new · wonderful</span></div>
+<button class="btn clay" data-open="spinP" style="align-self:flex-start">🎡 Who acts it out?</button>
+</div>
+</div>
+</section>
+
+<!-- 9 ONE MINUTE -->
+<style>
+.clockin{font:700 clamp(90px,12vw,190px)/1 Fredoka,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.clockin.end{color:var(--bad);animation:shake .4s 3}
+</style>
+<section class="scene" id="s9" data-name="Finishing: one minute" data-time="1 min" data-ph="Closing">
+<div class="head"></div>
+<h2>Finishing: <em>one minute</em>! ✍️</h2>
+<div class="do"><span>1 ✍️ Write as many things as you can about the lesson</span><span>2 🗣️ Read them to your partner</span></div>
+<div class="row" style="gap:30px"><div class="clockin" id="oclock">1:00</div><button class="btn gold" id="oGo" style="min-height:80px;font-size:32px">▶ GO!</button></div>
+<p class="sub">Ideas: new words · the trip · the fort · the hotel · what to take · times…</p>
+</section>
+
+<!-- 10 THREE FACTS AND A FIB -->
+<style>
+.fibs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fb{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px 22px;font:600 clamp(22px,2vw,30px)/1.25 Fredoka,sans-serif;text-align:left;min-height:110px}
+.fb.fact{border-color:var(--good);background:#1D4A39}.fb.fact::after{content:"  ✔ Fact";color:var(--good)}
+.fb.fib{border-color:var(--bad);background:#5A2420;animation:shake .4s}.fb.fib::after{content:"  ✘ FIB!";color:#FF9C8A}
+@media(max-width:700px){.fibs{grid-template-columns:1fr}}
+</style>
+<section class="scene" id="s10" data-name="Three facts and a fib" data-time="2 min" data-ph="Closing">
+<div class="head"></div>
+<h2>Three facts and a <em>fib</em> 🕵️</h2>
+<div class="do"><span>1 👀 Read the 4 sentences</span><span>2 🤔 One is a <b>fib</b> (not true)</span><span>3 ✋ Show 1, 2, 3 or 4 fingers</span></div>
+<div class="fibs" id="fibs"></div>
+<div class="row"><button class="btn gold" id="fibNew">🎲 New round</button><span class="sub" style="margin:0">Then make your own: 3 facts + 1 fib → quiz your partner!</span></div>
+</section>
+
+<!-- 11 COMPLETE -->
+<style>
+.sa{display:flex;flex-direction:column;gap:10px}
+.sar{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,.45fr));gap:10px;align-items:center;background:var(--card);border-radius:20px;padding:8px 16px}
+.sar p{margin:0;font:600 clamp(20px,1.9vw,28px) Fredoka,sans-serif}
+.sar button{background:#1A2446;font-size:36px;min-height:62px;display:flex;flex-direction:column;align-items:center;line-height:1}
+.sar button b{font:700 18px Fredoka,sans-serif;margin-top:3px}
+.badge{display:none;align-items:center;gap:18px;background:linear-gradient(135deg,var(--gold),#E08A2B);color:#2B1B12;border-radius:28px;padding:16px 26px}
+.badge.show{display:flex;animation:stamp .6s both}
+.badge .m{font-size:clamp(60px,6vw,90px);line-height:1}
+.badge h3{font-size:clamp(30px,3.2vw,50px)}.badge p{margin:4px 0 0;font:600 20px Fredoka,sans-serif}
+@media(max-width:700px){.sar{grid-template-columns:repeat(3,minmax(0,1fr))}.sar p{grid-column:1/-1}}
+</style>
+<section class="scene" id="s11" data-name="How did I do?" data-time="1 min" data-ph="Closing">
+<div class="head"></div>
+<h2>How did I <em>do</em>? 🪞</h2>
+<div class="do"><span>✋ Show your hand: 😀 yes · 😐 a little · 😟 I need help</span></div>
+<div class="sa" id="sa"></div>
+<div class="row"><button class="btn clay" id="crown">🏅 Lesson complete!</button></div>
+<div class="badge" id="badge"><div class="m">🏅</div><div><h3>Well done, Grade 7!</h3><p>Next lesson: Activity Book, Unit 3, Lesson 8.</p></div></div>
+<div class="credit">Created by T.Badria Alfalahi</div>
+</section>
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;height:70px;background:#0E1428;border-top:3px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 12px;z-index:5}
+.dots{display:none}.bar .teams{margin-left:auto}
+.prog{display:flex;gap:6px;margin-left:12px}.prog button{width:16px;height:16px;min-height:16px;border-radius:50%;background:var(--line);padding:0}.prog button.on{background:var(--gold);transform:scale(1.3)}.prog button.done{background:var(--teal)}
+.dots button{flex:none;min-height:44px;width:44px;padding:0;border-radius:12px;background:var(--card);font:600 15px Fredoka,sans-serif;color:var(--soft)}
+.dots button.on{background:var(--gold);color:#2B1B12}.dots button.done{color:var(--good)}
+.teams{display:flex;gap:6px}
+.tm{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:12px;padding:2px 4px 2px 10px;font:700 18px Fredoka,sans-serif;transition:transform .2s}
+.tm.pick{background:var(--gold);color:#2B1B12;transform:scale(1.12)}
+.tm span{min-width:1.5em;text-align:center;color:var(--gold)}.tm.pick span{color:#2B1B12}
+.tm button{min-height:40px;width:34px;border-radius:10px;background:var(--good);color:#0E1428;font-weight:800;font-size:20px}
+.tm button.m{background:#2E3A66;color:var(--soft)}
+.ic{min-height:48px;width:52px;border-radius:12px;background:var(--card);font-size:24px}
+.nav{background:var(--gold);color:#2B1B12;font:700 20px Fredoka,sans-serif;padding:0 16px}
+@media(max-width:1400px){.dots button{width:34px}}@media(max-width:1250px){.dots{display:none}}
+@media(max-width:700px){.teams{display:none}}
+</style>
+<div class="bar">
+<button class="ic" id="prev" aria-label="Back">◀</button>
+<div class="dots" id="dots"></div>
+<div style="flex:1"></div>
+<button class="ic" data-open="spinP" aria-label="Spin the wheel" title="Spin (S)">🎡</button>
+<button class="ic" data-open="timerP" aria-label="Timer" title="Timer">⏱️</button>
+<button class="ic" id="attn" aria-label="Attention signal" title="Eyes on me (A)">🙋</button>
+<button class="ic" id="cue" aria-label="Teacher notes" title="Teacher notes (T)">📝</button>
+<button class="ic" id="snd" aria-label="Sound on or off">🔊</button>
+<button class="ic" id="fs" aria-label="Full screen" title="Full screen (F)">⛶</button>
+<button class="nav" id="next">Next ▶</button>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,12,26,.82);display:none;align-items:center;justify-content:center;z-index:8;padding:16px}
+.ov.on{display:flex}
+.panel{background:var(--night2);border:3px solid var(--line);border-radius:28px;padding:24px;width:min(1000px,100%);max-height:94vh;overflow:auto;position:relative}
+.x{position:absolute;top:12px;right:12px;background:var(--card);width:52px;font-size:24px}
+.wheelbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+.wrap{position:relative;width:100%;max-width:470px;aspect-ratio:1;margin:auto}.wrap canvas{width:100%;height:100%}
+.wrap:after{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);border:20px solid transparent;border-top:36px solid var(--gold)}
+.result{font:700 clamp(40px,5vw,76px)/1.05 Fredoka,sans-serif;color:var(--gold);min-height:1.1em}
+.names{display:none;margin-top:12px}.names.on{display:block}
+textarea{width:100%;font:19px/1.5 Nunito,sans-serif;border-radius:18px;padding:12px;background:#FFFDF7;color:#2B1B12;border:3px solid var(--line)}
+.clock{font:700 clamp(100px,16vw,230px)/1 Fredoka,sans-serif;color:var(--gold);text-align:center;font-variant-numeric:tabular-nums}
+.clock.end,.clockin.end{color:var(--bad);animation:shake .4s 3}
+.tbar{height:20px;background:var(--line);border-radius:99px;overflow:hidden;margin:14px 0 20px}.tbar i{display:block;height:100%;background:var(--gold);width:100%;transition:width 1s linear}
+.mini{position:fixed;right:16px;top:16px;background:var(--gold);color:#2B1B12;font:700 34px Fredoka,sans-serif;border-radius:18px;padding:4px 18px;z-index:7;display:none;min-height:56px}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.chk div{background:var(--card);border-radius:12px;padding:6px 12px;font:600 18px Fredoka,sans-serif;transition:.25s}.chk div.ok{background:var(--good);color:#0E1428}
+.stars{font-size:46px;letter-spacing:6px;min-height:60px}
+#attnP{background:var(--gold);color:#2B1B12;flex-direction:column;text-align:center;cursor:pointer}
+#attnP div{font-size:clamp(120px,18vw,260px);line-height:1;animation:wave 1s ease infinite}@keyframes wave{50%{transform:rotate(14deg)}}
+#attnP h2{font-size:clamp(60px,8vw,130px)}#attnP p{font:600 clamp(26px,3vw,44px) Fredoka,sans-serif;margin:10px 0 0}
+.cuep{position:fixed;left:12px;right:12px;bottom:82px;background:#FFF6E6;color:#2B1B12;border-radius:20px;padding:14px 20px;z-index:6;display:none;font-size:19px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.cuep.on{display:block}.cuep b{color:var(--clay)}
+@media(max-width:700px){.wheelbox,.chk{grid-template-columns:1fr}}
+</style>
+<div class="ov" id="spinP" role="dialog" aria-label="Spin the wheel"><div class="panel"><button class="x" data-close aria-label="Close">✕</button>
+<h2 style="font-size:42px;margin-bottom:14px">🎡 Spin!</h2>
+<div class="wheelbox"><div class="wrap"><canvas id="wc" width="800" height="800" aria-label="Spinning wheel"></canvas></div>
+<div><div class="row" style="margin-bottom:14px"><button class="btn ghost" id="editN">✏️ Names</button></div>
+<button class="btn gold" id="spin" style="min-height:80px;font-size:36px;padding:0 46px">SPIN!</button>
+<p class="sub" style="margin:18px 0 4px">The agent is…</p><div class="result" id="wres">?</div>
+<div class="names" id="namesBox"><p class="sub" style="font-size:16px;margin:0 0 6px">One name on each line (up to 40). Empty = numbers 1–30.</p><textarea id="namesIn" rows="7" aria-label="Student names"></textarea><button class="btn" id="saveN" style="margin-top:8px">Save names</button></div>
+</div></div></div></div>
+<div class="ov" id="timerP" role="dialog" aria-label="Timer"><div class="panel"><button class="x" data-close aria-label="Close">✕</button>
+<h2 style="font-size:42px">⏱️ Timer</h2>
+<div class="clock" id="clock">1:00</div><div class="tbar"><i id="tbarI"></i></div>
+<div class="row" style="justify-content:center"><button class="btn ghost" data-t="60">1 min</button><button class="btn ghost" data-t="120">2 min</button><button class="btn ghost" data-t="180">3 min</button><button class="btn ghost" data-t="420">7 min</button><button class="btn gold" id="tgo">▶ Start</button><button class="btn ghost" id="treset">↺</button></div>
+</div></div>
+<div class="ov" id="attnP" role="dialog" aria-label="Attention"><div>🙋</div><h2>Eyes on me!</h2><p>Hands up · Stop · Listen</p></div>
+<div class="cuep" id="cuep"></div>
+<button class="mini" id="mini" aria-label="Open timer">0:00</button>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- sound ---------- */
+let ac=null,soundOn=true;
+const A=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();return ac};
+const tone=(f,d=.15,type='sine',v=.25,delay=0,f2)=>{if(!soundOn)return;try{const a=A(),t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
+const noise=(d=.4,from=400,to=3000,v=.3,delay=0)=>{if(!soundOn)return;try{const a=A(),t=a.currentTime+delay,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+d*.4);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t)}catch(e){}};
+const S={whoosh:()=>noise(.45,300,4000,.35),stamp:()=>{tone(120,.25,'sine',.5,0,50);noise(.12,800,300,.4)},good:()=>{tone(660,.12,'triangle');tone(880,.12,'triangle',.25,.1);tone(1320,.25,'triangle',.25,.2)},bad:()=>{tone(180,.35,'sawtooth',.16);tone(140,.4,'sawtooth',.16,.12)},
+key:()=>tone(1800+Math.random()*400,.02,'square',.04),tick:()=>tone(1200,.03,'square',.07),pop:()=>tone(520,.08,'triangle',.2,0,900),flip:()=>noise(.18,1500,5000,.2),
+win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.25,i*.12)),beep:()=>tone(880,.12,'square',.14),alarm:()=>{for(let i=0;i<8;i++)tone(i%2?700:950,.18,'square',.18,i*.2)},
+drum:()=>{for(let i=0;i<18;i++)tone(110+i*6,.07,'square',.14,i*.08)},boom:()=>{tone(70,1.2,'sine',.6,0,30);noise(1,200,80,.4)},chime:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,.5,'sine',.22,i*.15)),sunrise:()=>[262,330,392,523,659].forEach((f,i)=>tone(f,.9,'sine',.16,i*.28))};
+const say=t=>{if(!soundOn)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.88;speechSynthesis.speak(u)}catch(e){}};
+$('#snd').onclick=e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'🔊':'🔇';if(soundOn)S.good();else try{speechSynthesis.cancel()}catch(x){}};
+/* ---------- confetti ---------- */
+const fx=$('#fx'),cx=fx.getContext('2d');let bits=[],raf=0;
+const loop=()=>{cx.clearRect(0,0,fx.width,fx.height);bits.forEach(b=>{b.vy+=.45;b.x+=b.vx;b.y+=b.vy;b.a+=.2;cx.fillStyle=b.c;cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.fillRect(-b.r,-b.r/2,b.r*2,b.r);cx.restore()});bits=bits.filter(b=>b.y<fx.height+20);raf=bits.length?requestAnimationFrame(loop):0;if(!raf)cx.clearRect(0,0,fx.width,fx.height)};
+const party=(n=160)=>{S.win();if(reduce)return;fx.width=innerWidth;fx.height=innerHeight;const c=['#F2B632','#2BB3B1','#C4703F','#3DBE73','#8A5BC2','#FFF6E6'];for(let i=0;i<n;i++)bits.push({x:innerWidth*(.3+Math.random()*.4),y:innerHeight/3,vx:(Math.random()-.5)*20,vy:Math.random()*-17-4,c:c[i%6],r:Math.random()*6+4,a:Math.random()*6});if(!raf)loop()};
+const nudge=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+/* ---------- scores ---------- */
+/* ---------- teacher cues ---------- */
+const CUE={s0:'<b>Say:</b> “Good morning! Today we are going on a school trip.” Press Start.',
+s1:'<b>Starting the lesson (TB p.173):</b> revise the two vocabulary sets. Choose a topic, spin the wheel to choose a student, press Start: the student says a word before the fire burns out. Repeat with 5–6 students.',
+s2:'<b>Presentation:</b> explain that today students will read an email. Write EMAIL on the board. Reveal the aims; students read them aloud.',
+s3:'Students look at the picture on page 80 and say where the students are going on their school trip. Press Show the place, then Show me.',
+s4:'Elicit or explain the <b>words in context</b>. Students guess, flip, listen and repeat (whole class, then individuals with the wheel). <b>CCQ:</b> “Is a brand-new phone old?” (No). Diversity: Support / Challenge.',
+s5:'<b>Activity 1:</b> a student reads the items aloud; check they understand each one. Students do it alone (1 minute), then check with the wheel (lollipop sticks). <b>Extension:</b> Would you like to go on a trip to Bahla?',
+s6:'<b>Activity 2:</b> play audio 3.19 (or Read aloud). Students follow and note the new words, then come and touch them. Refer to the Reading tip. Then: close your books, what can you remember?',
+s7:'<b>Activity 3:</b> students answer alone (2 minutes), then compare with a partner. Use the wheel to choose who shares. Question 3: add the class ideas to the list.',
+s8:'<b>Activity 4:</b> students work in pairs. A asks, B answers, then swap. Encourage grammar and vocabulary from the unit; monitor and help. Use the wheel to choose a pair to act out at the front.',
+s9:'<b>Finishing the lesson:</b> students write as many things as they can about the lesson in one minute, then share with their partner.',
+s10:'<b>Three facts and a fib:</b> students read and show fingers for the fib; touch to check. Then they write their own and quiz their partner.',
+s11:'Students show hands for each aim; tap to count. Press Lesson complete.'};
+let cueOn=false;const showCue=()=>{$('#cuep').classList.toggle('on',cueOn);$('#cuep').innerHTML='📝 '+(CUE[sc[cur].id]||'')};
+$('#cue').onclick=()=>{cueOn=!cueOn;showCue()};
+/* ---------- scenes ---------- */
+const sc=$$('.scene');let cur=0;
+sc.forEach(s=>{const h=s.querySelector('.head');const PH={'Lead-in':'🚀 Lead-in','Presentation':'1️⃣ PRESENTATION','Practice':'2️⃣ PRACTICE','Production':'3️⃣ PRODUCTION','Closing':'🏁 Closing'};if(h)h.innerHTML=(s.dataset.ph?`<span class="ph ph-${s.dataset.ph.toLowerCase()}">${PH[s.dataset.ph]}</span>`:'')+`<span class="time">${s.dataset.time}</span><span class="prog">${sc.map((x,k)=>`<button data-go="${k}" aria-label="${x.dataset.name}" title="${x.dataset.name}"></button>`).join('')}</span>`});
+$('#dots').innerHTML=sc.map((s,i)=>`<button data-go="${i}" title="${s.dataset.name}" aria-label="${s.dataset.name}">${i||'★'}</button>`).join('');
+const enter={};
+const go=(i,silent)=>{i=Math.max(0,Math.min(sc.length-1,i));if(i===cur&&!silent&&sc[i].classList.contains('on'))return;cur=i;sc.forEach((s,k)=>s.classList.toggle('on',k===cur));$$('[data-go]').forEach(b=>{const k=+b.dataset.go;b.classList.toggle('on',k===cur);b.classList.toggle('done',k<cur)});$('#next').textContent=cur===sc.length-1?'↺ Start':'Next ▶';try{speechSynthesis.cancel()}catch(e){}store.set('mbScene',cur);if(!silent)S.whoosh();if(enter[sc[cur].id])enter[sc[cur].id]();showCue()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur===sc.length-1?0:cur+1);
+const anyOv=()=>$('.ov.on');
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase();
+if(anyOv()){if(k==='escape')closeOv();if(k===' '&&$('#spinP').classList.contains('on')){e.preventDefault();$('#spin').click()}return}
+if(k==='arrowright'||k==='pagedown'){e.preventDefault();go(cur+1)}if(k==='arrowleft'||k==='pageup'){e.preventDefault();go(cur-1)}
+if(k==='a')$('#attn').click();if(k==='t')$('#cue').click();if(k==='f')$('#fs').click();if(k==='s')openOv('spinP')});
+/* overlays */
+const openOv=id=>{$('#'+id).classList.add('on');if(id==='spinP')drawWheel();};
+const closeOv=()=>$$('.ov').forEach(o=>o.classList.remove('on'));
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openOv(o.dataset.open);
+if(e.target.closest('[data-close]')||(e.target.classList.contains('ov')&&e.target.id!=='attnP'))closeOv();
+const d=e.target.closest('[data-d]');if(d){$('#'+d.dataset.d).classList.toggle('on');S.pop()}
+const t=e.target.closest('[data-timer]');if(t){setT(+t.dataset.timer);startT();openOv('timerP')}});
+$('#attn').onclick=()=>{$('#attnP').classList.add('on');S.chime()};$('#attnP').onclick=()=>$('#attnP').classList.remove('on');
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+
+/* ---------- 0 intro ---------- */
+const sky=$('#sky0'),sk=sky.getContext('2d');let sp=[],skyRaf=0;
+const skyLoop=()=>{const W=sky.width=sky.clientWidth,H=sky.height=sky.clientHeight;if(!sp.length)for(let i=0;i<140;i++)sp.push({x:Math.random(),y:Math.random(),r:Math.random()*2+.4,v:Math.random()*.0006+.0002,t:Math.random()*6});sk.clearRect(0,0,W,H);
+sp.forEach(p=>{p.x+=p.v;if(p.x>1)p.x=0;p.t+=.03;sk.globalAlpha=.4+.4*Math.sin(p.t);sk.fillStyle=p.y>.7?'#F2B632':'#fff';sk.beginPath();sk.arc(p.x*W,p.y*H,p.r,0,7);sk.fill()});sk.globalAlpha=1;
+sk.fillStyle='#2A2238';sk.beginPath();sk.moveTo(0,H);sk.quadraticCurveTo(W*.3,H*.78,W*.6,H*.86);sk.quadraticCurveTo(W*.85,H*.92,W,H*.82);sk.lineTo(W,H);sk.fill();
+if(sc[0].classList.contains('on')&&!reduce)skyRaf=requestAnimationFrame(skyLoop);else skyRaf=0};
+const T='TRIP TO BAHLA';$('#title').innerHTML=T.split('').map((c,i)=>`<span style="animation-delay:${.2+i*.09}s">${c===' '?'&nbsp;':c}</span>`).join('');
+enter.s0=()=>{const t=$('#title');t.classList.remove('go');void t.offsetWidth;t.classList.add('go');if(!skyRaf)skyLoop();$('#agents').textContent='';
+if(soundOn){S.boom();T.replace(/ /g,'').split('').forEach((c,i)=>tone(200+i*40,.12,'triangle',.2,.25+i*.09))}
+setTimeout(()=>{const s='Literacy: Reading an email ✉️';let i=0;const iv=setInterval(()=>{$('#agents').textContent=s.slice(0,++i);if(i%2)S.key();if(i>=s.length)clearInterval(iv)},45)},1400)};
+$('#startBtn').onclick=()=>go(1);
+document.addEventListener('click',e=>{const s=e.target.closest('[data-show]');if(s){$('#'+s.dataset.show).classList.add('on');S.stamp()}});
+
+/* ---------- 1 ball is burning ---------- */
+const CATS=[['🧳 Say a HOLIDAY THING!','Holiday equipment'],['🚌 Say a TRANSPORT VERB!','Transport verbs']];let catI=-1,bt=null;
+$$('[data-cat]').forEach(b=>b.onclick=()=>{catI=+b.dataset.cat;$('#cat').textContent=CATS[catI][0];S.pop();say(CATS[catI][1])});
+$('#burn').onclick=()=>{if(catI<0){catI=0;$('#cat').textContent=CATS[0][0]}clearInterval(bt);let k=0;const dur=50,f=$('#fuse'),bl=$('#ball');f.style.width='0';bl.classList.add('hot');bl.textContent='🔥';
+bt=setInterval(()=>{k++;f.style.width=(k/dur*100)+'%';if(k%5===0)S.tick();if(k>=dur){clearInterval(bt);bl.classList.remove('hot');bl.textContent='💥';S.boom()}},100)};
+enter.s1=()=>{clearInterval(bt);$('#fuse').style.width='0';$('#ball').textContent='🔥';$('#ball').classList.remove('hot')};
+
+/* ---------- 2 aims ---------- */
+let aimN=0;enter.s2=()=>{aimN=0;$$('.aim').forEach(a=>a.classList.remove('show'));$('#crit').classList.remove('show');$('#aimBtn').textContent='Reveal ▶'};
+$('#aimBtn').onclick=()=>{const a=$$('.aim');if(aimN<a.length){a[aimN].classList.add('show');S.stamp();say(a[aimN].textContent.trim())}else if(aimN===a.length){$('#crit').classList.add('show','stamp');party(80);$('#aimBtn').textContent='Next ▶'}else{go(3);return}aimN++};
+
+/* ---------- 3 fort ---------- */
+enter.s3=()=>{$('#fort').classList.remove('day');$('#fname').classList.remove('show');$('#env').classList.remove('show');$('#emailWord').classList.remove('show')};
+const showPhoto=src=>{const im=new Image();im.alt='Photo of Bahla Fort';im.src=src;const f=$('#fort');(f.querySelector('img')||f.querySelector('svg')).replaceWith(im);f.classList.add('day')};
+let photo=null;{const p0=store.get('mbPhoto');if(p0&&p0.startsWith('data:image/'))photo=p0}
+$('#sunBtn').onclick=()=>{if(photo)showPhoto(photo);$('#fort').classList.add('day');S.sunrise();setTimeout(()=>{$('#fname').classList.add('show');S.stamp();say('Bahla Fort')},reduce||photo?0:2000)};
+$('#envBtn').onclick=()=>{$('#env').classList.add('show');$('#emailWord').classList.add('show');S.whoosh();setTimeout(()=>{S.stamp();party(90);say('An email!')},reduce?0:900)};
+$('#photoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,1400/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.82);store.set('mbPhoto',u);photo=u;showPhoto(u)};im.src=r.result};r.readAsDataURL(f)};
+
+/* ---------- 4 words in context (Teacher's Book definitions) ---------- */
+const W=[['express','🚌','an express bus makes no stops on the way'],['busy','🚗🚗🚗','full of vehicles'],['lucky','🍀','when something good happens to you by chance'],['lovely','😊','very nice'],['brand-new','✨','not old'],['wonderful','🤩','great, amazing']];
+$('#words').innerHTML=W.map((w,i)=>`<button class="wc in" style="animation-delay:${i*.08}s" data-w="${i}"><span class="i"><span class="f">${w[0]}<small>❓ flip</small></span><span class="b"><span>${w[1]}</span>${w[2]}</span></span></button>`).join('');
+$('#words').onclick=e=>{const b=e.target.closest('.wc');if(!b)return;b.classList.toggle('flip');const w=W[b.dataset.w];if(b.classList.contains('flip')){S.flip();setTimeout(()=>say(w[0]+'. '+w[2]+'. '+w[0]),250)}};
+enter.s4=()=>$$('.wc').forEach(b=>b.classList.remove('flip'));
+
+/* ---------- 5 activity 1 ---------- */
+const items=[['✏️','pencil case',0],['🩱','swimsuit',1],['🧳','suitcase',1],['💻','laptop',0],['💰','money',1],['🛏️','blanket',0],['🩴','flip-flops',1],['🔦','torch',0]];let packed=[];
+const drawItems=()=>{packed=[];$('#items').innerHTML=items.map((it,i)=>`<button class="item" data-i="${i}"><span>${it[0]}</span><b>${it[1]}</b></button>`).join('');$('#caseTxt').textContent='Touch the things they need…';$('#ext1').classList.remove('on')};
+$('#items').onclick=e=>{const b=e.target.closest('.item');if(!b||b.classList.contains('yes'))return;const it=items[b.dataset.i];if(it[2]){b.classList.add('yes');packed.push(it[0]+' '+it[1]);$('#caseTxt').textContent=packed.join(' · ');const c=$('#case');c.classList.add('bump');setTimeout(()=>c.classList.remove('bump'),250);S.good();say(it[1]);if(packed.length===4){setTimeout(()=>party(),400);$('#caseTxt').textContent+='  ✓ All packed!'}}else{nudge(b);b.classList.add('no');S.bad();say('No')}};
+$('#iReset').onclick=drawItems;drawItems();enter.s5=drawItems;
+
+/* ---------- 6 activity 2: listen and read + find the words ---------- */
+const EM=['To: Grade 7 students<br>Subject: School trip to Bahla','Dear students,','We can now send you information about our school trip to Bahla. The trip is next Sunday (16th April). Please arrive at the school at 4 p.m. The roads are very busy then, so don’t be late. The express coach leaves at 4.30 p.m. and we arrive at Bahla at 6.30 p.m.','Our hotel is near the famous Bahla fort. We’re lucky because the hotel has a brand-new swimming pool. Remember to bring your swimsuit and your flip-flops, and you can swim before dinner. Dinner is at 7 p.m. every evening.','On Monday, we visit the famous Bahla fort, which has been a UNESCO World Heritage site since 1987. You need to bring a wallet, with some money to buy a sandwich and a drink. The weather is usually hot in Bahla. Bring your sunhat and light clothes. You must wear trainers or comfortable shoes because we’re going to do a lot of walking.','We’re going to look around the fort. You can see some wonderful views from the walls at the top. We’re also going to look around the town and the souq. Bring enough money to buy a gift if you want.','On Tuesday, after breakfast, pack your suitcase and wait at the hotel entrance. The coach back to Muscat leaves at 9 a.m. and arrives at the school at about 11 a.m.','We’re sure that you will have a lovely time in Bahla and look forward to seeing you soon.','Yours,<br>Mr Sultan, head teacher'];
+const NW=W.map(w=>w[0]);let found=new Set();
+const wrapWords=h=>h.split(/(<br>)/).map(seg=>seg==='<br>'?seg:seg.replace(/([A-Za-z’'-]+)/g,'<span class="lw">$1</span>')).join('');
+const drawLetter=()=>{found=new Set();$('#letter').innerHTML=EM.map(p=>`<p>${wrapWords(p)}</p>`).join('');$('#foundN').textContent='0 / 6';$('#remember').classList.remove('on')};
+$('#letter').onclick=e=>{const w=e.target.closest('.lw');if(!w||w.classList.contains('found'))return;const t=w.textContent.toLowerCase();if(NW.includes(t)){w.classList.add('found');found.add(t);$('#foundN').textContent=found.size+' / 6';S.good();const d=W.find(x=>x[0]===t);say(t+'. '+d[2]);if(found.size===6)setTimeout(()=>party(),300)}else{w.classList.add('nope');S.bad();setTimeout(()=>w.classList.remove('nope'),500)}};
+let reading=false;const ps=()=>$$('#letter p');
+const readFrom=i=>{ps().forEach(p=>p.classList.remove('now'));if(!reading||i>=ps().length){reading=false;return}const p=ps()[i];p.classList.add('now');p.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(p.textContent);u.lang='en-GB';u.rate=.88;u.onend=()=>readFrom(i+1);speechSynthesis.speak(u)}catch(x){reading=false}};
+$('#readBtn').onclick=()=>{if(!soundOn)$('#snd').click();reading=true;readFrom(0)};
+$('#stopRead').onclick=()=>{reading=false;try{speechSynthesis.cancel()}catch(e){}ps().forEach(p=>p.classList.remove('now'))};
+drawLetter();enter.s6=()=>{reading=false;drawLetter()};
+
+/* ---------- 7 activity 3 ---------- */
+$('#qs').addEventListener('click',e=>{const q=e.target.closest('.qc');if(!q)return;$$('.qc').forEach(x=>x.classList.toggle('on',x===q));S.pop();say(q.textContent.slice(1).trim())});
+const PK=[['🧢','sunhat',1],['👛','wallet',1],['👕','light clothes',1],['👟','trainers',1],['🎁','money for a gift',1],['🧴','sun cream',0],['💧','water',0],['📷','camera',0],['🏖️','towel',0],['🍫','snacks',0]];let plist=[];
+const drawPack=()=>{plist=[];$('#pack').innerHTML=PK.map((p,i)=>`<button class="pk" data-k="${i}"><span>${p[0]}</span>${p[1]}</button>`).join('');$('#list').textContent='…'};
+$('#pack').onclick=e=>{const b=e.target.closest('.pk');if(!b||b.classList.contains('in')||b.classList.contains('add'))return;const p=PK[b.dataset.k];b.classList.add(p[2]?'in':'add');plist.push(p[0]+' '+p[1]);$('#list').textContent=plist.join(' · ');p[2]?S.good():S.pop();say(p[1])};
+drawPack();enter.s7=()=>{$$('.qc').forEach(x=>x.classList.remove('on'));drawPack()};
+
+/* ---------- 8 activity 4 ---------- */
+const CH=[['What do you have in your bag today?','I have my swimsuit and my flip-flops.'],['What are you going to do?','We’re going to look around the fort.'],['What time does the express coach leave?','It leaves at 4.30 p.m.'],['What are you going to buy at the souq?','I’m going to buy a gift for my mum.'],['Why are you lucky?','Because the hotel has a brand-new swimming pool!'],['What can you see from the walls?','I can see some wonderful views.']];let ci=-1;
+const drawChat=()=>{ci=(ci+1)%CH.length;const c=CH[ci];$('#chat').innerHTML=`<div class="bub a"><small>🅰️ Student A asks</small>${c[0]}</div><div class="bub b" style="animation-delay:.5s"><small>🅱️ Student B answers (example)</small>${c[1]}</div>`;S.pop();say(c[0])};
+$('#newQ').onclick=drawChat;enter.s8=()=>{ci=-1;drawChat()};
+
+/* ---------- 9 one minute ---------- */
+let ol=60,oiv=null;const oshow=()=>{$('#oclock').textContent=Math.floor(ol/60)+':'+String(ol%60).padStart(2,'0')};
+$('#oGo').onclick=()=>{clearInterval(oiv);ol=60;oshow();$('#oclock').classList.remove('end');S.beep();oiv=setInterval(()=>{ol--;oshow();if(ol<=5&&ol>0)S.beep();if(ol<=0){clearInterval(oiv);$('#oclock').classList.add('end');S.alarm();say('Stop! Pens down.')}},1000)};
+enter.s9=()=>{clearInterval(oiv);ol=60;oshow();$('#oclock').classList.remove('end')};
+
+/* ---------- 10 three facts and a fib ---------- */
+const FACT=['The trip is next Sunday.','The express coach leaves at 4.30 p.m.','Dinner is at 7 p.m. every evening.','The hotel has a brand-new swimming pool.','Bahla fort is a UNESCO World Heritage site.','The weather is usually hot in Bahla.','They are going to look around the souq.','The coach back to Muscat leaves at 9 a.m.','Students must wear trainers or comfortable shoes.','The email is from Mr Sultan, the head teacher.'];
+const FIB=['The students arrive at school at 6 p.m.','The hotel is near the beach.','The weather is usually cold in Bahla.','On Monday, they visit a shopping mall.','The coach back to Muscat leaves at 11 a.m.','Students need to bring a laptop.'];
+const pick=(a,n)=>a.slice().sort(()=>Math.random()-.5).slice(0,n);let fibAt=0,fibDone=false;
+const drawFib=()=>{fibDone=false;const f=pick(FACT,3),x=pick(FIB,1)[0];fibAt=Math.floor(Math.random()*4);const all=f.slice();all.splice(fibAt,0,x);$('#fibs').innerHTML=all.map((t,i)=>`<button class="fb" data-f="${i}"><b style="color:var(--gold)">${i+1}</b>&nbsp; ${esc(t)}</button>`).join('');S.pop()};
+$('#fibs').onclick=e=>{const b=e.target.closest('.fb');if(!b||fibDone)return;const i=+b.dataset.f;if(i===fibAt){b.classList.add('fib');fibDone=true;$$('.fb').forEach((x,k)=>{if(k!==fibAt)x.classList.add('fact')});party(120);say('Yes! Number '+(i+1)+' is the fib!')}else{b.classList.add('fact');S.good()}};
+$('#fibNew').onclick=drawFib;enter.s10=drawFib;
+
+/* ---------- 11 self-assessment ---------- */
+const AIM=['I can read an email.','I can find information in an email.','I can use the new words.'];let votes=AIM.map(()=>[0,0,0]);
+const drawSA=()=>{$('#sa').innerHTML=AIM.map((a,i)=>`<div class="sar"><p>${i+1}. ${a}</p>${['😀','😐','😟'].map((f,k)=>`<button data-v="${i},${k}" aria-label="${f} for aim ${i+1}">${f}<b>${votes[i][k]}</b></button>`).join('')}</div>`).join('')};
+$('#sa').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const[i,k]=b.dataset.v.split(',').map(Number);votes[i][k]++;drawSA();S.pop()};drawSA();
+enter.s11=()=>$('#badge').classList.remove('show');
+$('#crown').onclick=()=>{S.drum();setTimeout(()=>{$('#badge').classList.add('show');S.stamp();party(220);say('Well done, Grade 7!')},1600)};
+
+/* ---------- wheel ---------- */
+const wc=$('#wc'),w=wc.getContext('2d');let mode='s',rot=0,spinning=false;
+let names=[];try{const n=JSON.parse(store.get('mbNames'));if(Array.isArray(n))names=n.map(String).slice(0,40)}catch(e){}
+const segs=()=>mode==='g'?[1,2,3,4,5,6].map(n=>'Group '+n):(names.length?names:Array.from({length:30},(_,i)=>String(i+1)));const wcol=['#C4703F','#2BB3B1','#F2B632','#3DBE73','#8A5BC2','#E08A2B'];
+function drawWheel(){const L=segs(),n=L.length,R=390,a=2*Math.PI/n;w.clearRect(0,0,800,800);w.save();w.translate(400,400);w.rotate(rot);L.forEach((t,i)=>{w.beginPath();w.moveTo(0,0);w.arc(0,0,R,i*a,(i+1)*a);w.fillStyle=wcol[i%6];w.fill();w.strokeStyle='#141B33';w.lineWidth=4;w.stroke();w.save();w.rotate(i*a+a/2);w.fillStyle=i%6===2?'#2B1B12':'#fff';w.font=`700 ${n>10?26:46}px Fredoka, sans-serif`;w.textAlign='right';w.textBaseline='middle';w.fillText(t.length>14?t.slice(0,13)+'…':t,R-20,0);w.restore()});w.restore();w.beginPath();w.arc(400,400,46,0,7);w.fillStyle='#141B33';w.fill();w.fillStyle='#F2B632';w.font='700 40px Fredoka';w.textAlign='center';w.textBaseline='middle';w.fillText('★',400,402)}
+$('#editN').onclick=()=>{$('#namesIn').value=names.join('\n');$('#namesBox').classList.toggle('on')};
+$('#saveN').onclick=()=>{names=$('#namesIn').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,40);store.set('mbNames',JSON.stringify(names));$('#namesBox').classList.remove('on');S.good();drawWheel()};
+$('#spin').onclick=()=>{if(spinning)return;spinning=true;const L=segs(),n=L.length,a=2*Math.PI/n,start=rot,extra=Math.PI*2*(5+Math.random()*3)+Math.random()*Math.PI*2,dur=reduce?300:4200,t0=performance.now();let last=-1;$('#wres').textContent='…';
+const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,4);rot=start+extra*e;drawWheel();const idx=Math.floor(((-Math.PI/2-rot)%(2*Math.PI)+4*Math.PI)%(2*Math.PI)/a);if(idx!==last){last=idx;S.tick()}if(k<1)requestAnimationFrame(step);else{spinning=false;const win=L[idx],txt=mode==='g'||names.length?win:'Student '+win;$('#wres').textContent=txt;party(120);say(txt);}};requestAnimationFrame(step)};
+/* ---------- timer ---------- */
+let total=60,left=60,iv=null;
+const show=()=>{const s=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('#clock').textContent=s;$('#mini').textContent='⏱️ '+s;$('#tbarI').style.width=(left/total*100)+'%'};
+const stopT=()=>{clearInterval(iv);iv=null;$('#tgo').textContent='▶ Start'};
+const setT=n=>{stopT();total=left=n;$('#clock').classList.remove('end');$('#mini').style.display='none';show()};
+const startT=()=>{if(iv)return;if(left<=0)setT(total);$('#tgo').textContent='⏸ Pause';$('#mini').style.display='block';S.beep();iv=setInterval(()=>{left--;show();if(left<=5&&left>0)S.beep();if(left<=0){stopT();$('#clock').classList.add('end');openOv('timerP');S.alarm();setTimeout(()=>$('#mini').style.display='none',4000)}},1000)};
+$$('[data-t]').forEach(b=>b.onclick=()=>setT(+b.dataset.t));
+$('#tgo').onclick=()=>iv?stopT():startT();$('#treset').onclick=()=>setT(total);$('#mini').onclick=()=>openOv('timerP');show();
+/* start */
+const saved=+store.get('mbScene')||0;cur=-1;go(saved,true);
+}
+</script>
+</body>
+</html>
